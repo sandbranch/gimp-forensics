@@ -83,7 +83,8 @@ export GIMP_RUN_HOME
 gimp_run --env=GDK_BACKEND=broadway --env=BROADWAY_DISPLAY=":$display" \
   --env=GIMP3_DIRECTORY="$profile" \
   --env=GEGL_PATH="$mod:$(pkg-config --variable=pluginsdir gegl-0.4)" \
-  --env=FORENSICS_GUI_OUT="$out" -- sh -c \
+  --env=FORENSICS_GUI_OUT="$out" \
+  ${FORENSICS_GUI_JPEG_DIR:+--env=FORENSICS_GUI_JPEG_DIR="$FORENSICS_GUI_JPEG_DIR"} -- sh -c \
   "broadwayd --port $port :$display & bw=\$!; trap 'kill \$bw' EXIT; \
    i=0; while [ ! -f '$out/page-open' ] && [ \$i -lt 300 ]; do sleep 0.2; i=\$((i+1)); done; sleep 3; \
    gimp-3.2 --new-instance --no-splash --no-fonts \

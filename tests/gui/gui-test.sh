@@ -25,6 +25,12 @@ top=$(dirname "$tests")
 out=$tests/output/gui
 docs=
 [ "$1" = --docs ] && docs=$top/docs
+# the JPEG Info dialog shows the JPEG's path: for docs/ keep home out of it
+if [ -n "$docs" ]; then
+    FORENSICS_GUI_JPEG_DIR=/tmp/gimp-forensics
+    mkdir -p "$FORENSICS_GUI_JPEG_DIR"
+    export FORENSICS_GUI_JPEG_DIR
+fi
 # wide enough for the image window, a dialog beside the image and the
 # Layers dock
 FORENSICS_VIEW=${FORENSICS_VIEW:-1600,1000}

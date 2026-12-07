@@ -121,7 +121,8 @@ Gimp.file_save(Gimp.RunMode.NONINTERACTIVE, copy,
 # the edited photo saved as a JPEG at 90 and opened again, as it would
 # reach you: the image shown (JPEG Info reads its file)
 export = photo.duplicate()
-path = os.path.join(OUT, 'edited.jpg')
+# JPEG Info shows the file's path, so --docs puts it in a neutral folder
+path = os.path.join(os.environ.get('FORENSICS_GUI_JPEG_DIR') or OUT, 'edited.jpg')
 proc = Gimp.get_pdb().lookup_procedure('file-jpeg-export')
 cfg = proc.create_config()
 cfg.set_property('run-mode', Gimp.RunMode.NONINTERACTIVE)
