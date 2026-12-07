@@ -91,7 +91,7 @@
     memory, on any precision, with the live preview. They also work on the
     gegl command line:</p>
 <pre><code>gegl photo.jpg -o ela.png -- forensics:error-level quality=90 scale=20</code></pre>
-    <p class="mono" style="color:var(--ink-soft)">The pictures below are from the GUI test: a synthetic scene, edited, in GIMP 3.</p>
+    <p class="mono" style="color:var(--ink-soft)">The screenshots below are from the GUI test: a synthetic scene, edited, in GIMP 3. Figures 3 to 5 are real photographs.</p>
   </div>
 </section>
 
@@ -121,6 +121,20 @@
     Where it is weak: once the whole image has been saved again at the same
     quality, a pasted region stands out much less, and in the tests it
     hardly differs at ELA quality 95.</p>
+    <p>On real photographs, from the repository's <a href="https://github.com/sandbranch/gimp-forensics/tree/main/samples">samples</a>, at the defaults (quality 90, scale 20). Left the file, right the analysis:</p>
+    <figure>
+      <a class="plate" href="img/ela-pin-concealed.jpg"><img src="img/ela-pin-concealed.jpg" width="1288" height="263" loading="lazy" alt="A PIN letter with the digits 2301, and its error level analysis in which only the digits glow"></a>
+      <figcaption><span class="fig">Fig. 3.</span>A known edit: the real PIN showing through the paper was removed and "2301" drawn in. The new digits glow, 10.9 times the rest of the image. Where the old number was removed is not separated from them. <a href="https://commons.wikimedia.org/wiki/File:Concealed_PIN_number.jpg">Concealed PIN number</a>, McGeddon, CC0.</figcaption>
+    </figure>
+    <figure>
+      <a class="plate" href="img/ela-sogndal-composite.jpg"><img src="img/ela-sogndal-composite.jpg" width="1288" height="400" loading="lazy" alt="Sogndal quay with a big building removed by its photographer, and its error level analysis in which the sky and cloud where the building stood are bright and blocky"></a>
+      <figcaption><span class="fig">Fig. 4.</span>A composite by its own author, the big red building on the quay removed: the sky and cloud where it stood are brighter and blocky, 1.48 times the rest. <a href="https://commons.wikimedia.org/wiki/File:Fotomanipulasjon,_dampskipskaien_i_Sogndal_utan_kaibygg.jpg">Fotomanipulasjon, dampskipskaien i Sogndal</a>, Bj&oslash;rn Erik Pedersen, CC BY 4.0; scaled down here, the analysis made on the full file.</figcaption>
+    </figure>
+    <figure style="max-width:34em">
+      <a class="plate" href="img/ela-lincoln-calhoun-composite.jpg"><img src="img/ela-lincoln-calhoun-composite.jpg" width="1288" height="846" loading="lazy" alt="The 1860s composite print of Abraham Lincoln, and its error level analysis, which is evenly dark"></a>
+      <figcaption><span class="fig">Fig. 5.</span>And where it does not show: Lincoln's head on John Calhoun's body, a composite made on paper in the 1860s and photographed since. The analysis is even: the join is older than the file. <a href="https://commons.wikimedia.org/wiki/File:Manipulated_portrait_of_Abraham_Lincoln_(1860%27s).jpg">Manipulated portrait of Abraham Lincoln</a>, public domain.</figcaption>
+    </figure>
+    <p class="mono" style="color:var(--ink-soft)">Made with the gegl command line by <a href="https://github.com/sandbranch/gimp-forensics/blob/gh-pages/tools/make-examples.sh">tools/make-examples.sh</a>; the numbers are those of <code>samples/measure.py</code> in the samples README.</p>
   </div>
 </section>
 
@@ -144,7 +158,7 @@
     </div>
     <figure>
       <a class="plate" href="img/dialog-jpeg-ghost.png"><img src="img/dialog-jpeg-ghost.png" width="1030" height="640" loading="lazy" alt="GIMP with the JPEG Ghost dialog at quality 70; on the canvas a rectangular region is darker than the mottled gray around it"></a>
-      <figcaption><span class="fig">Fig. 3.</span>JPEG Ghost at quality 70: the region pasted from a quality 60 JPEG is dark.</figcaption>
+      <figcaption><span class="fig">Fig. 6.</span>JPEG Ghost at quality 70: the region pasted from a quality 60 JPEG is dark.</figcaption>
     </figure>
     <p>In the tests, Farid's own experiment on a synthetic scene gives a
     Kolmogorov&#8209;Smirnov statistic of 0.80 for the region (his forgeries
@@ -169,7 +183,7 @@
     smooth areas: sky, skin, walls.</p>
     <figure>
       <a class="plate" href="img/dialog-noise.png"><img src="img/dialog-noise.png" width="1030" height="640" loading="lazy" alt="GIMP with the Noise Analysis dialog; on the canvas the pasted rectangle is darker, with less noise than the ground around it"></a>
-      <figcaption><span class="fig">Fig. 4.</span>Noise Analysis: the region pasted from a quality 60 JPEG is smoother.</figcaption>
+      <figcaption><span class="fig">Fig. 7.</span>Noise Analysis: the region pasted from a quality 60 JPEG is smoother.</figcaption>
     </figure>
   </div>
 </section>
@@ -188,7 +202,7 @@
     can stand out.</p>
     <figure>
       <a class="plate" href="img/dialog-luminance-gradient.png"><img src="img/dialog-luminance-gradient.png" width="1030" height="640" loading="lazy" alt="GIMP with the Luminance Gradient dialog; the canvas is shown as a light blue normal map with the edges in color"></a>
-      <figcaption><span class="fig">Fig. 5.</span>Luminance Gradient, shown as a normal map (flat is light blue).</figcaption>
+      <figcaption><span class="fig">Fig. 8.</span>Luminance Gradient, shown as a normal map (flat is light blue).</figcaption>
     </figure>
   </div>
 </section>
@@ -209,7 +223,7 @@
     shift, with lines from original to copy, or as a mask.</p>
     <figure>
       <a class="plate" href="img/dialog-clone-detect.png"><img src="img/dialog-clone-detect.png" width="1030" height="640" loading="lazy" alt="GIMP with the Clone Detection dialog; two orange patches on the grass are joined by a red line from original to copy"></a>
-      <figcaption><span class="fig">Fig. 6.</span>Clone Detection finds the cloned patch.</figcaption>
+      <figcaption><span class="fig">Fig. 9.</span>Clone Detection finds the cloned patch.</figcaption>
     </figure>
     <p>Repeating patterns (tiles, bricks, fences) are found as copies too:
     they are copies. Rotated, scaled or mirrored copies are not found.</p>
@@ -230,7 +244,7 @@
     a paste from a picture with another white balance.</p>
     <figure>
       <a class="plate" href="img/dialog-pca.png"><img src="img/dialog-pca.png" width="1030" height="640" loading="lazy" alt="GIMP with the Principal Components dialog showing the second component of the test image in gray"></a>
-      <figcaption><span class="fig">Fig. 7.</span>Principal Components: the second component.</figcaption>
+      <figcaption><span class="fig">Fig. 10.</span>Principal Components: the second component.</figcaption>
     </figure>
   </div>
 </section>
@@ -301,11 +315,11 @@
     <div class="two">
       <figure>
         <a class="plate" href="img/jpeg-info-dialog.png"><img src="img/jpeg-info-dialog.png" width="830" height="790" loading="lazy" alt="The JPEG Info dialog: last saved at quality 90 with the standard tables, notes on matching cameras and software, and no sign of an earlier save"></a>
-        <figcaption><span class="fig">Fig. 8.</span>JPEG Info on the edited photo of the GUI test.</figcaption>
+        <figcaption><span class="fig">Fig. 11.</span>JPEG Info on the edited photo of the GUI test.</figcaption>
       </figure>
       <figure>
         <a class="plate" href="img/jpeg-info-map.png"><img src="img/jpeg-info-map.png" width="1030" height="640" loading="lazy" alt="The double JPEG map: a black image with a white rectangle where the pasted region is"></a>
-        <figcaption><span class="fig">Fig. 9.</span>The double JPEG map of the same photo: the region pasted from a quality 60 JPEG is white.</figcaption>
+        <figcaption><span class="fig">Fig. 12.</span>The double JPEG map of the same photo: the region pasted from a quality 60 JPEG is white.</figcaption>
       </figure>
     </div>
   </div>
@@ -330,11 +344,11 @@
     <div class="two">
       <figure>
         <a class="plate" href="img/workbench-result.png"><img src="img/workbench-result.png" width="1030" height="640" loading="lazy" alt="GIMP's Layers dialog with the Forensics group: Error Level, JPEG Ghost, Double JPEG map, Noise, Wavelet, Min/Max, Echo, Luminance, Clone, Level Sweep and two Principal Components layers"></a>
-        <figcaption><span class="fig">Fig. 10.</span>The result: the Forensics group in the Layers dialog.</figcaption>
+        <figcaption><span class="fig">Fig. 13.</span>The result: the Forensics group in the Layers dialog.</figcaption>
       </figure>
       <figure>
         <a class="plate" href="img/workbench-dialog.png"><img src="img/workbench-dialog.png" width="480" height="830" loading="lazy" alt="The Forensics Workbench dialog with a checkbox for each analysis"></a>
-        <figcaption><span class="fig">Fig. 11.</span>The Workbench's dialog.</figcaption>
+        <figcaption><span class="fig">Fig. 14.</span>The Workbench's dialog.</figcaption>
       </figure>
     </div>
   </div>
