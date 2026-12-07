@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gimp-forensics: image forensics filters for GIMP 3</title>
+<meta name="description" content="Error Level Analysis, JPEG Ghost, noise, clone detection and eight more image forensics filters for GIMP 3, as non-destructive GEGL operations, with JPEG Info and a Workbench that lays them out as layers.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="gimp-forensics: image forensics filters for GIMP 3">
+<meta property="og:description" content="Twelve non-destructive forensics filters for GIMP 3 (Error Level Analysis, JPEG Ghost, Clone Detection and more), JPEG Info and the Forensics Workbench.">
+<meta property="og:url" content="https://sandbranch.github.io/gimp-forensics/">
+<meta property="og:image" content="https://sandbranch.github.io/gimp-forensics/img/dialog-error-level.png">
+<meta property="og:image:width" content="1030">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Error Level Analysis in GIMP 3: a pasted region glows orange">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ruler" aria-hidden="true"></div>
+
+<div class="sheet">
+
+<!-- masthead -->
+<section class="entry mast">
+  <div class="margin">
+    <span class="no">00</span>
+    <p>sandbranch<br>GIMP 3 plug-ins</p>
+    <p>GPL-3.0-or-later</p>
+    <p><a href="https://github.com/sandbranch/gimp-forensics">source</a><br>
+       <a href="https://github.com/sandbranch/gimp-forensics/issues">issues</a></p>
+  </div>
+  <div class="body" style="max-width:none">
+    <p class="kicker">Notebook for GIMP 3 &middot; Filters &gt; Forensics</p>
+    <h1>gimp-forensics</h1>
+    <p class="sub">Image forensics for GIMP 3.</p>
+    <div class="mast-grid">
+      <div>
+        <p>Twelve non-destructive filters under <b>Filters &gt; Forensics</b>,
+        written as GEGL operations: Error Level Analysis, JPEG Ghost, noise,
+        luminance gradient, principal components, clone detection and six
+        more. Under <b>Image &gt; Forensics</b> there is <b>JPEG Info</b>,
+        which reads the JPEG file an image came from, <b>Content
+        Credentials</b>, and the <b>Forensics Workbench</b>, which puts all
+        of the analyses side by side as layers.</p>
+        <p>Each one is a filter on a layer: it can be switched off, changed
+        later with the live preview on the canvas, and is kept in the XCF
+        file.</p>
+        <span class="stamp">Indicator, not proof</span>
+        <p>Every analysis here shows a property of the pixels that differs
+        between parts of an image for many reasons, most of them innocent.
+        Use the results to decide where to look closer.</p>
+      </div>
+      <figure>
+        <a class="plate" href="img/filters-menu.png"><img src="img/filters-menu.png" width="540" height="320" alt="The Filters > Forensics submenu in GIMP 3.2.6 listing the twelve filters, from Bit Planes to Wavelet Noise Map"></a>
+        <figcaption><span class="fig">Fig. 1.</span>Filters &gt; Forensics in GIMP 3.2.6. The submenu comes from each operation's <code>gimp:menu-path</code> key.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- the twelve -->
+<section class="entry" id="filters">
+  <div class="margin">
+    <span class="no">log</span>
+    <p>12 GEGL operations<br>namespace <b>forensics:</b></p>
+    <p>01 to 06: the first round<br>07 to 12: after Sherloq</p>
+  </div>
+  <div class="body">
+    <h2>The twelve filters</h2>
+    <table class="log">
+      <thead><tr><th>#</th><th>Filter</th><th class="op">Operation</th><th>Shows</th><th class="after">After</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td>Error Level Analysis</td><td class="op">forensics:error-level</td><td>how much each pixel changes when the image is saved again as a JPEG</td><td class="after">Krawetz 2007</td></tr>
+        <tr><td>02</td><td>JPEG Ghost</td><td class="op">forensics:jpeg-ghost</td><td>where the image differs least from a JPEG copy at a chosen quality</td><td class="after">Farid 2009</td></tr>
+        <tr><td>03</td><td>Noise Analysis</td><td class="op">forensics:noise</td><td>the noise of the image: the image minus a denoised copy</td><td class="after">Forensically</td></tr>
+        <tr><td>04</td><td>Luminance Gradient</td><td class="op">forensics:luminance-gradient</td><td>how the brightness changes, as a color</td><td class="after">Forensically</td></tr>
+        <tr><td>05</td><td>Clone Detection</td><td class="op">forensics:clone-detect</td><td>parts copied to another place of the image</td><td class="after">Fridrich et al. 2003</td></tr>
+        <tr><td>06</td><td>Principal Components</td><td class="op">forensics:pca</td><td>the image along a principal component of its colors</td><td class="after">Forensically, Krawetz</td></tr>
+        <tr class="round2"><td>07</td><td>Wavelet Noise Map</td><td class="op">forensics:wavelet-noise</td><td>the noise level of each block, from the finest wavelet details</td><td class="after">Mahdian and Saic 2009</td></tr>
+        <tr class="round2"><td>08</td><td>Min/Max Deviation</td><td class="op">forensics:minmax</td><td>the pixels darker or brighter than all their neighbours, or their density</td><td class="after">Sherloq</td></tr>
+        <tr class="round2"><td>09</td><td>Bit Planes</td><td class="op">forensics:bit-plane</td><td>one bit of the 8 bit values</td><td class="after">Sherloq</td></tr>
+        <tr class="round2"><td>10</td><td>Echo Edge Filter</td><td class="op">forensics:echo</td><td>the Laplacian, strongly amplified: blurred regions stay dark</td><td class="after">Sherloq</td></tr>
+        <tr class="round2"><td>11</td><td>Median Filtering Detection</td><td class="op">forensics:median-detect</td><td>blocks with the streaking of a median filter</td><td class="after">Kirchner and Fridrich 2010</td></tr>
+        <tr class="round2"><td>12</td><td>Resampling Detection</td><td class="op">forensics:resampling</td><td>periodic traces of interpolation</td><td class="after">Popescu and Farid 2005, Kirchner 2008</td></tr>
+      </tbody>
+    </table>
+    <p>The GIMP 2 tools these replace were scripts that saved a temporary
+    JPEG, loaded it and merged a difference layer; every change of setting
+    meant running them again. As GEGL operations the analyses run in
+    memory, on any precision, with the live preview. They also work on the
+    gegl command line:</p>
+<pre><code>gegl photo.jpg -o ela.png -- forensics:error-level quality=90 scale=20</code></pre>
+    <p class="mono" style="color:var(--ink-soft)">The pictures below are from the GUI test: a synthetic scene, edited, in GIMP 3.</p>
+  </div>
+</section>
+
+<!-- ELA -->
+<section class="entry" id="ela">
+  <div class="margin">
+    <span class="no">01</span>
+    <p><b>forensics:error-level</b></p>
+    <p>JPEG quality 90<br>error scale 20<br>or auto levels</p>
+    <p>chroma 4:2:0, 4:2:2, 4:4:4</p>
+    <p>grid offset x, y<br>0 to 15</p>
+  </div>
+  <div class="body">
+    <h2>Error Level Analysis</h2>
+    <p>The image is saved again as a JPEG at a known quality, in memory with
+    libjpeg, and the difference is shown, amplified. Parts of a JPEG image
+    that were saved as often, on the same block grid, change about as much;
+    a region pasted from another picture or painted over often changes more
+    (or less).</p>
+    <figure>
+      <a class="plate" href="img/dialog-error-level.png"><img src="img/dialog-error-level.png" width="1030" height="640" loading="lazy" alt="GIMP with the Error Level Analysis dialog open; on the canvas a rectangular pasted region glows orange against a dark image"></a>
+      <figcaption><span class="fig">Fig. 2.</span>Error Level Analysis on the edited photo of the GUI test.</figcaption>
+    </figure>
+    <p>ELA is only meaningful on the JPEG block grid of the original file. A
+    crop moves it: after cropping <i>c</i> pixels from the left, set the grid
+    offset x to (16 &minus; <i>c</i> mod 16) mod 16, and the same for the top.
+    Where it is weak: once the whole image has been saved again at the same
+    quality, a pasted region stands out much less, and in the tests it
+    hardly differs at ELA quality 95.</p>
+  </div>
+</section>
+
+<!-- Ghost -->
+<section class="entry" id="ghost">
+  <div class="margin">
+    <span class="no">02</span>
+    <p><b>forensics:jpeg-ghost</b></p>
+    <p>quality shown 70<br>sweep 50 to 95, step 5<br>averaging window 16</p>
+    <p>color ramp: blue, green, red</p>
+  </div>
+  <div class="body">
+    <h2>JPEG Ghost</h2>
+    <p>After H. Farid, <a href="https://farid.berkeley.edu/downloads/publications/tifs09.pdf">&ldquo;Exposing Digital Forgeries from JPEG Ghosts&rdquo;</a>
+    (IEEE TIFS, 2009). A region saved at a lower quality before it was
+    pasted in differs least from a copy saved at that quality: there the
+    region shows up dark. The image is saved again at a sweep of qualities
+    and the difference is normalised per pixel over the sweep.</p>
+    <div class="sweep" aria-label="the default sweep of qualities, 50 to 95 in steps of 5, with 70 shown">
+      <span>50</span><span>55</span><span>60</span><span>65</span><span class="on">70</span><span>75</span><span>80</span><span>85</span><span>90</span><span>95</span>
+    </div>
+    <figure>
+      <a class="plate" href="img/dialog-jpeg-ghost.png"><img src="img/dialog-jpeg-ghost.png" width="1030" height="640" loading="lazy" alt="GIMP with the JPEG Ghost dialog at quality 70; on the canvas a rectangular region is darker than the mottled gray around it"></a>
+      <figcaption><span class="fig">Fig. 3.</span>JPEG Ghost at quality 70: the region pasted from a quality 60 JPEG is dark.</figcaption>
+    </figure>
+    <p>In the tests, Farid's own experiment on a synthetic scene gives a
+    Kolmogorov&#8209;Smirnov statistic of 0.80 for the region (his forgeries
+    score 0.84 and 0.92). Off the grid by 4 pixels the ghost is gone; a
+    cropped image gets it back with the grid offset.</p>
+  </div>
+</section>
+
+<!-- Noise, gradient, clone, pca -->
+<section class="entry" id="noise">
+  <div class="margin">
+    <span class="no">03</span>
+    <p><b>forensics:noise</b></p>
+    <p>denoise: median 3 x 3 to 7 x 7, or the finest wavelet level</p>
+    <p>noise amplitude 10</p>
+  </div>
+  <div class="body">
+    <h2>Noise Analysis</h2>
+    <p>The image minus a denoised copy, amplified. A picture from one camera
+    at one ISO has one noise level; a region pasted from another picture,
+    painted, blurred or airbrushed often has more or less. It works best on
+    smooth areas: sky, skin, walls.</p>
+    <figure>
+      <a class="plate" href="img/dialog-noise.png"><img src="img/dialog-noise.png" width="1030" height="640" loading="lazy" alt="GIMP with the Noise Analysis dialog; on the canvas the pasted rectangle is darker, with less noise than the ground around it"></a>
+      <figcaption><span class="fig">Fig. 4.</span>Noise Analysis: the region pasted from a quality 60 JPEG is smoother.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="entry" id="gradient">
+  <div class="margin">
+    <span class="no">04</span>
+    <p><b>forensics:luminance-gradient</b></p>
+    <p>normal map, hue for direction, or gray for size</p>
+  </div>
+  <div class="body">
+    <h2>Luminance Gradient</h2>
+    <p>How the brightness changes along x and y, as a color. Surfaces that
+    face the light the same way get similar colors; an object pasted from a
+    picture with other light, or edges much sharper or softer than the rest,
+    can stand out.</p>
+    <figure>
+      <a class="plate" href="img/dialog-luminance-gradient.png"><img src="img/dialog-luminance-gradient.png" width="1030" height="640" loading="lazy" alt="GIMP with the Luminance Gradient dialog; the canvas is shown as a light blue normal map with the edges in color"></a>
+      <figcaption><span class="fig">Fig. 5.</span>Luminance Gradient, shown as a normal map (flat is light blue).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="entry" id="clone">
+  <div class="margin">
+    <span class="no">05</span>
+    <p><b>forensics:clone-detect</b></p>
+    <p>16 x 16 blocks<br>tolerance 2<br>40 matches<br>analysis size 1536</p>
+  </div>
+  <div class="body">
+    <h2>Clone Detection</h2>
+    <p>Parts of the image copied to another place of it, after Fridrich,
+    Soukal and Luk&aacute;&scaron; (DFRWS 2003): every 16 x 16 block gets the
+    quantised low frequencies of its DCT, equal blocks are found by
+    sorting, and pairs vote for their shift. Flat areas, straight edges and
+    stripes are left out. Shown over the darkened image in a color per
+    shift, with lines from original to copy, or as a mask.</p>
+    <figure>
+      <a class="plate" href="img/dialog-clone-detect.png"><img src="img/dialog-clone-detect.png" width="1030" height="640" loading="lazy" alt="GIMP with the Clone Detection dialog; two orange patches on the grass are joined by a red line from original to copy"></a>
+      <figcaption><span class="fig">Fig. 6.</span>Clone Detection finds the cloned patch.</figcaption>
+    </figure>
+    <p>Repeating patterns (tiles, bricks, fences) are found as copies too:
+    they are copies. Rotated, scaled or mirrored copies are not found.</p>
+  </div>
+</section>
+
+<section class="entry" id="pca">
+  <div class="margin">
+    <span class="no">06</span>
+    <p><b>forensics:pca</b></p>
+    <p>component 1, 2 or 3<br>projection, or distance</p>
+  </div>
+  <div class="body">
+    <h2>Principal Components</h2>
+    <p>The image along a principal component of its colors. The first is
+    mostly the brightness; the second and third hide what most of the image
+    shares and can show a region whose colors relate differently: a recolor,
+    a paste from a picture with another white balance.</p>
+    <figure>
+      <a class="plate" href="img/dialog-pca.png"><img src="img/dialog-pca.png" width="1030" height="640" loading="lazy" alt="GIMP with the Principal Components dialog showing the second component of the test image in gray"></a>
+      <figcaption><span class="fig">Fig. 7.</span>Principal Components: the second component.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Sherloq six -->
+<section class="entry" id="sherloq">
+  <div class="margin">
+    <span class="no">07 to 12</span>
+    <p>after <b>Sherloq</b><br>Guido Bartoli and contributors, GPL-3.0</p>
+    <p>written here in C; each file names the Sherloq file and the paper</p>
+  </div>
+  <div class="body" style="max-width:none">
+    <h2>Six more, after Sherloq</h2>
+    <p style="max-width:820px"><a href="https://github.com/GuidoBartoli/sherloq">Sherloq</a>
+    is a Python and Qt toolkit of image forensics. Its source was read tool
+    by tool, and these six follow its methods and the papers they come
+    from. Where Sherloq's own method was weaker than the published one (a
+    trained model of unknown data, an EM with random start values), the
+    published statistic is used instead. Median Filtering and Resampling
+    Detection only work on images never saved as JPEG.</p>
+    <div class="sheet6">
+      <figure>
+        <a class="plate" href="img/dialog-wavelet-noise.png"><img src="img/dialog-wavelet-noise.png" width="1030" height="640" loading="lazy" alt="GIMP with the Wavelet Noise Map dialog"></a>
+        <figcaption><span class="fig">07</span>Wavelet Noise Map: the noise level of each block, median(|HH|) / 0.6745 of a Daubechies 8 transform (Mahdian and Saic 2009).</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/dialog-minmax.png"><img src="img/dialog-minmax.png" width="1030" height="640" loading="lazy" alt="GIMP with the Min/Max Deviation dialog"></a>
+        <figcaption><span class="fig">08</span>Min/Max Deviation: minima green, maxima red. Sensor noise makes about one pixel in nine an extremum each way; blurred or painted areas few.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/dialog-bit-plane.png"><img src="img/dialog-bit-plane.png" width="1030" height="640" loading="lazy" alt="GIMP with the Bit Planes dialog"></a>
+        <figcaption><span class="fig">09</span>Bit Planes: one bit of the luma, a channel or the RGB norm. The low planes of a photograph look like noise.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/dialog-echo.png"><img src="img/dialog-echo.png" width="1030" height="640" loading="lazy" alt="GIMP with the Echo Edge Filter dialog"></a>
+        <figcaption><span class="fig">10</span>Echo Edge Filter: the Laplacian with OpenCV's kernels, as Sherloq computes it. A blurred region stays dark.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/dialog-median-detect.png"><img src="img/dialog-median-detect.png" width="1030" height="640" loading="lazy" alt="GIMP with the Median Filtering Detection dialog; the canvas is a map of green and blue blocks"></a>
+        <figcaption><span class="fig">11</span>Median Filtering Detection: red above the threshold, green below, blue where a block is too flat to judge (Kirchner and Fridrich 2010).</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/dialog-resampling.png"><img src="img/dialog-resampling.png" width="1030" height="640" loading="lazy" alt="GIMP with the Resampling Detection dialog"></a>
+        <figcaption><span class="fig">12</span>Resampling Detection: the spectrum of a fixed linear predictor's residue per block (Kirchner 2008), for regions enlarged before they were pasted.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- JPEG Info -->
+<section class="entry" id="jpeg-info">
+  <div class="margin">
+    <span class="no">13</span>
+    <p><b>Image &gt; Forensics &gt; JPEG Info...</b></p>
+    <p>pure Python<br>reads the file, never writes it</p>
+    <p>signatures from JPEGsnoop</p>
+  </div>
+  <div class="body">
+    <h2>JPEG Info</h2>
+    <p>Reads the JPEG file the image was opened from, not the pixels GIMP
+    decoded:</p>
+    <ul>
+      <li>the quantisation tables and the <b>quality of the last save</b>;</li>
+      <li>whether the tables are those of a <b>known camera or program</b>, from JPEGsnoop's database of 3328 of them (from 2018: a phone of today is unknown to it, which alone means nothing);</li>
+      <li>signs of an <b>earlier save</b> (double compression), and a <b>double JPEG map</b> of where the file looks saved twice and where once;</li>
+      <li>the metadata that tells of software, and the <b>Exif thumbnail</b> compared with the image.</li>
+    </ul>
+    <div class="two">
+      <figure>
+        <a class="plate" href="img/jpeg-info-dialog.png"><img src="img/jpeg-info-dialog.png" width="830" height="790" loading="lazy" alt="The JPEG Info dialog: last saved at quality 90 with the standard tables, notes on matching cameras and software, and no sign of an earlier save"></a>
+        <figcaption><span class="fig">Fig. 8.</span>JPEG Info on the edited photo of the GUI test.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/jpeg-info-map.png"><img src="img/jpeg-info-map.png" width="1030" height="640" loading="lazy" alt="The double JPEG map: a black image with a white rectangle where the pasted region is"></a>
+        <figcaption><span class="fig">Fig. 9.</span>The double JPEG map of the same photo: the region pasted from a quality 60 JPEG is white.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Workbench -->
+<section class="entry" id="workbench">
+  <div class="margin">
+    <span class="no">14</span>
+    <p><b>Image &gt; Forensics &gt; Analyze Image...</b></p>
+    <p>the image's own layers are not touched</p>
+  </div>
+  <div class="body">
+    <h2>Forensics Workbench</h2>
+    <p>Adds a layer group &ldquo;Forensics&rdquo; at the top of the image,
+    with one copy of the image per analysis, each carrying its analysis as a
+    filter you can edit later. Only the top one is visible; switch with the
+    eye icons. For an image opened from a JPEG file it asks JPEG Info for
+    the file's quality, so that Error Level Analysis resaves at the quality
+    of the last save and JPEG Ghost at an earlier one if one shows, and it
+    adds the double JPEG map and the Exif thumbnail to the group.</p>
+    <div class="two">
+      <figure>
+        <a class="plate" href="img/workbench-result.png"><img src="img/workbench-result.png" width="1030" height="640" loading="lazy" alt="GIMP's Layers dialog with the Forensics group: Error Level, JPEG Ghost, Double JPEG map, Noise, Wavelet, Min/Max, Echo, Luminance, Clone, Level Sweep and two Principal Components layers"></a>
+        <figcaption><span class="fig">Fig. 10.</span>The result: the Forensics group in the Layers dialog.</figcaption>
+      </figure>
+      <figure>
+        <a class="plate" href="img/workbench-dialog.png"><img src="img/workbench-dialog.png" width="480" height="830" loading="lazy" alt="The Forensics Workbench dialog with a checkbox for each analysis"></a>
+        <figcaption><span class="fig">Fig. 11.</span>The Workbench's dialog.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- Content Credentials -->
+<section class="entry" id="c2pa">
+  <div class="margin">
+    <span class="no">15</span>
+    <p><b>Image &gt; Forensics &gt; Content Credentials...</b></p>
+    <p>C2PA, read only</p>
+  </div>
+  <div class="body">
+    <h2>Content Credentials</h2>
+    <p>Shows the Content Credentials (C2PA provenance) of the file an image
+    came from: who signed it and when, the actions and ingredients, whether
+    generative AI is declared, and whether the credentials are valid, from an
+    unknown signer, tampered, or missing. It reads; it never writes. The
+    checking is done by the reference library c2pa-rs through c2pa-python.
+    See <a href="https://github.com/sandbranch/gimp-forensics/blob/main/docs/content-credentials.md">docs/content-credentials.md</a>.</p>
+  </div>
+</section>
+
+<!-- caveats -->
+<section class="entry" id="caveats">
+  <div class="margin">
+    <span class="no">16</span>
+    <p>read before you conclude</p>
+  </div>
+  <div class="body">
+    <h2>What these tools show, and what they do not prove</h2>
+    <p>Each analysis shows a property of the pixels (how they react to a
+    JPEG save, their noise, their gradients, repeated blocks) that differs
+    for many reasons: content, earlier edits that are not forgeries (a crop,
+    a resize, a color correction), the camera's own processing, repeated
+    patterns in the scene. The tools this work follows say the same:</p>
+    <blockquote>ELA only identifies what regions have different compression levels. It does not identify sources.
+      <cite>Neal Krawetz, FotoForensics, <a href="https://fotoforensics.com/tutorial-ela.php">ELA tutorial</a></cite></blockquote>
+    <blockquote>absence of evidence is still not evidence of absence
+      <cite>Jonas Wagner, Forensically, <a href="https://29a.ch/photo-forensics/">help</a></cite></blockquote>
+    <p>The <a href="https://github.com/sandbranch/gimp-forensics/blob/main/samples/README.md">samples</a>
+    run the tools on real manipulated photographs from Wikimedia Commons and
+    say plainly where a known manipulation does not show: a retouching done
+    by hand on a 1937 print, a 19th century composite, a tornado painted
+    onto an 1899 photograph.</p>
+  </div>
+</section>
+
+<!-- install -->
+<section class="entry" id="install">
+  <div class="margin">
+    <span class="no">17</span>
+    <p><b>native GIMP 3.2</b><br>Linux</p>
+    <p>GEGL 0.4.62 or newer<br>libjpeg (libjpeg-turbo)<br>meson, ninja, a C compiler</p>
+    <p>the GIMP Flatpak is not supported</p>
+  </div>
+  <div class="body">
+    <h2>Getting it</h2>
+    <div class="notice"><b>No release yet.</b> A first release is coming.
+    Until then, build from source as below.</div>
+    <p>For the native GIMP 3 (not the Flatpak). On Debian and Ubuntu:</p>
+<pre><code>sudo apt install gimp libgimp-3.0-dev libjpeg-dev meson ninja-build
+git clone https://github.com/sandbranch/gimp-forensics.git
+cd gimp-forensics</code></pre>
+    <p>The operations go to <code>~/.local/share/gegl-0.4/plug-ins/gimp-forensics</code>,
+    the plug-ins (JPEG Info, the Workbench) to <code>~/.config/GIMP/3.2/plug-ins</code>:</p>
+<pre><code>meson setup build -Dmoduledir=$HOME/.local/share/gegl-0.4/plug-ins \
+  -Dplugindir=$HOME/.config/GIMP/3.2/plug-ins
+ninja -C build install</code></pre>
+    <p>Or the same through <a href="https://github.com/sandbranch/gimp-devtools">gimp-devtools</a>,
+    which finds both folders:</p>
+<pre><code>gimp-build.sh . meson setup build -Dmoduledir=\$GEGL_OPDIR -Dplugindir=\$GIMP_PLUGINDIR
+gimp-build.sh . ninja -C build install</code></pre>
+    <p>Restart GIMP after installing. The Content Credentials plug-in needs
+    the C2PA library, fetched once with
+    <code>plug-ins/content-credentials/fetch-deps.py</code>; then copy the
+    whole <code>plug-ins/content-credentials</code> folder into
+    <code>~/.config/GIMP/3.2/plug-ins/</code>.</p>
+    <p>Free sample images to try the tools on (public domain, CC0, CC BY, CC BY-SA):
+    <code>samples/fetch-samples.py</code>, then <code>samples/make-edits.py</code>.</p>
+  </div>
+</section>
+
+<!-- tests -->
+<section class="entry" id="tests">
+  <div class="margin">
+    <span class="no">18</span>
+    <p><b>tests/run-all.sh</b></p>
+    <p>no network<br>generated images</p>
+  </div>
+  <div class="body">
+    <h2>Checked</h2>
+    <ul>
+      <li><code>tests/check.sh</code>: 247 checks of the operations, run as usual and with AddressSanitizer and UBSan, and every operation on an infinite input.</li>
+      <li><code>tests/gimp-check.sh</code>: 179 checks of the filters in headless GIMP 3.2.8, including Error Level Analysis against the way the GIMP 2 scripts did it.</li>
+      <li><code>tests/jpeg-info/run.sh</code>: 49 checks of JPEG Info; <code>tests/workbench-check.sh</code>: 21 of the Workbench.</li>
+      <li><code>tests/gui/gui-test.sh</code>: the menus and every dialog in GIMP on a Broadway display. It made the pictures on this page.</li>
+    </ul>
+    <p>Each test runs isolated and fails if anything in your GIMP folders
+    changed. Times on a 24 megapixel image are in the
+    <a href="https://github.com/sandbranch/gimp-forensics#speed">README</a>:
+    Error Level Analysis takes 0.18 s on 24 threads.</p>
+  </div>
+</section>
+
+<!-- credits -->
+<section class="entry" id="credits">
+  <div class="margin">
+    <span class="no">19</span>
+    <p>read, not copied, unless the licence allowed it and it says so</p>
+  </div>
+  <div class="body">
+    <h2>Lineage and credits</h2>
+    <p>The code is written for this repository. These were read for their
+    methods, defaults and what users expect:</p>
+    <dl class="credits">
+      <dt>Neal Krawetz</dt>
+      <dd>&ldquo;A Picture's Worth...&rdquo; (Black Hat 2007), the method of Error Level Analysis, and <a href="https://fotoforensics.com/">FotoForensics</a>.</dd>
+      <dt>Jonas Wagner, Forensically</dt>
+      <dd><a href="https://29a.ch/photo-forensics/">29a.ch/photo-forensics</a>: its behaviour and published defaults (ELA quality 90 and scale 20, Noise Analysis, Luminance Gradient, PCA, Level Sweep).</dd>
+      <dt>Hany Farid</dt>
+      <dd>&ldquo;Exposing Digital Forgeries from JPEG Ghosts&rdquo; (2009); with A. C. Popescu, the papers on resampling and statistical tools.</dd>
+      <dt>Guido Bartoli and contributors, Sherloq</dt>
+      <dd><a href="https://github.com/GuidoBartoli/sherloq">github.com/GuidoBartoli/sherloq</a> (GNU GPL version 3): the methods of filters 07 to 12 and parts of JPEG Info, written here in C and Python, each file naming its Sherloq file.</dd>
+      <dt>Calvin Hass, JPEGsnoop</dt>
+      <dd>The signature database (GPL-2.0-or-later, used here under version 3 or later) and its assessment, in JPEG Info.</dd>
+      <dt>The GIMP 2 tools</dt>
+      <dd>GIMP-ELA (Alfredo Torre, MIT), elsamuko's scripts (GPL-3+), and the Gimp Forensics JPEG Ghost plug-in of Bernardo Bulgarelli Labronici (GPL-3+). GIMP-ELA gave the Forensics menu its name; the JPEG Ghost plug-in, its color ramp.</dd>
+      <dt>The papers</dt>
+      <dd>Fridrich, Soukal and Luk&aacute;&scaron; (copy-move, 2003); Mahdian and Saic (noise, 2009); Kirchner and Fridrich (median filtering, 2010); Kirchner (resampling, 2008); Luk&aacute;&scaron; and Fridrich, Fan and de Queiroz, Bianchi and Piva (double JPEG); Kee and Farid (thumbnails, 2010).</dd>
+      <dt>mozjpeg and the JPEG standard</dt>
+      <dd>The base quantisation tables in JPEG Info.</dd>
+    </dl>
+    <h3>License</h3>
+    <p>GPL version 3 or later. See
+    <a href="https://github.com/sandbranch/gimp-forensics/blob/main/COPYING">COPYING</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <span>gimp-forensics &middot; sandbranch</span>
+  <a href="https://github.com/sandbranch/gimp-forensics">github.com/sandbranch/gimp-forensics</a>
+  <a href="https://github.com/sandbranch/gimp-forensics/issues">issues</a>
+  <a href="https://github.com/sandbranch/gimp-forensics#readme">README</a>
+  <span>Pictures: the repository's GUI test, synthetic scenes.</span>
+</footer>
+
+</div>
+</body>
+</html>

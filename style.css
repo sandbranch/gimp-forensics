@@ -1,0 +1,300 @@
+/* gimp-forensics: a lab notebook on 8 x 8 block paper */
+
+:root {
+  --paper: #f4f0e4;
+  --paper-deep: #ebe5d3;
+  --ink: #1d1e22;
+  --ink-soft: #4a4840;
+  --rule: #cfc6ae;
+  --grid: rgba(60, 80, 110, 0.07);
+  --grid-block: rgba(60, 80, 110, 0.14);
+  --margin-red: #b8322a;
+  --ela: #a8450c;
+  --link: #24466e;
+  --canvas: #3b3b3b;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: "DejaVu Sans Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+  /* the JPEG block grid: a line every 8 px, a darker one every 64 px */
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-block) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-block) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 8px 8px, 8px 8px;
+}
+
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { color: var(--margin-red); }
+
+code, .mono { font-family: var(--mono); font-size: 0.82em; }
+code { background: var(--paper-deep); padding: 0 0.25em; border: 1px solid var(--rule); }
+
+pre {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  background: var(--ink);
+  color: #e8e2cf;
+  padding: 0.9em 1.1em;
+  overflow-x: auto;
+  margin: 0.6em 0 1.2em;
+}
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+/* the ruler along the top, as on GIMP's canvas */
+.ruler {
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 64px) 0 0 / 100% 22px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 8px) 0 14px / 100% 8px no-repeat,
+    var(--paper-deep);
+  border-bottom: 1px solid var(--ink);
+}
+
+/* the page: a notebook with a red margin line */
+.sheet {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  column-gap: 40px;
+  padding: 40px 0 8px;
+  border-top: 1px solid var(--rule);
+}
+.entry:first-of-type { border-top: 0; }
+
+.margin {
+  border-right: 2px solid var(--margin-red);
+  padding-right: 18px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: right;
+}
+.margin .no {
+  display: block;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--margin-red);
+  margin-bottom: 0.35em;
+  letter-spacing: -0.02em;
+}
+.margin p { margin: 0 0 0.9em; }
+.margin b { color: var(--ink); font-weight: 600; }
+
+.body { min-width: 0; max-width: 820px; }
+
+h1, h2, h3 { font-weight: 700; line-height: 1.15; }
+h2 { font-size: 1.75rem; margin: 0 0 0.5em; }
+h3 { font-size: 1.2rem; margin: 1.6em 0 0.35em; }
+h3 code { font-size: 0.7em; font-weight: 400; margin-left: 0.4em; }
+
+p { margin: 0 0 0.9em; }
+
+/* masthead */
+.mast { padding-top: 44px; }
+.mast .kicker {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 0.6em;
+}
+.mast h1 {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 6vw, 4.2rem);
+  letter-spacing: -0.04em;
+  margin: 0 0 0.2em;
+}
+.mast .sub {
+  font-size: 1.45rem;
+  font-style: italic;
+  margin: 0 0 1em;
+}
+.mast-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+/* the stamp */
+.stamp {
+  display: inline-block;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--margin-red);
+  border: 3px double var(--margin-red);
+  padding: 0.35em 0.8em;
+  transform: rotate(-2deg);
+  margin: 0.4em 0 1.1em;
+  background: rgba(244, 240, 228, 0.85);
+}
+
+/* figures: screenshots mounted like plates, captions as in a paper */
+figure { margin: 1.2em 0 1.6em; }
+figure a.plate {
+  display: block;
+  background: var(--canvas);
+  border: 1px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--paper-deep);
+  line-height: 0;
+}
+figure img { width: 100%; height: auto; display: block; }
+figcaption {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  margin-top: 0.6em;
+  color: var(--ink-soft);
+}
+figcaption .fig {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--ink);
+  margin-right: 0.3em;
+}
+
+/* the log of the twelve filters */
+.log {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  background: rgba(244, 240, 228, 0.9);
+  margin: 0.4em 0 1em;
+}
+.log th, .log td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.45em 0.6em;
+  border-bottom: 1px solid var(--rule);
+}
+.log th {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--ink);
+}
+.log td:first-child { font-family: var(--mono); color: var(--margin-red); width: 2.5em; }
+.log td.op { font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; }
+.log td.after { font-size: 0.82rem; color: var(--ink-soft); }
+.log tr.round2 td:first-child { color: var(--link); }
+
+/* the contact sheet of the second six */
+.sheet6 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 28px;
+}
+.sheet6 figure { margin: 0.6em 0 1em; }
+
+/* the JPEG Ghost sweep, as a strip of qualities */
+.sweep {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0.4em 0 1.2em;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+.sweep span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  padding: 0.35em 0;
+  border: 1px solid var(--ink);
+  margin: 0 -1px -1px 0;
+  background: var(--paper);
+}
+.sweep span.on { background: var(--ink); color: var(--paper); }
+
+blockquote {
+  margin: 0.4em 0 1em;
+  padding: 0.1em 0 0.1em 1em;
+  border-left: 3px solid var(--ela);
+  font-style: italic;
+}
+blockquote cite {
+  display: block;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-top: 0.3em;
+}
+
+.notice {
+  border: 1px solid var(--ink);
+  background: var(--paper-deep);
+  padding: 0.8em 1em;
+  margin: 0.4em 0 1.2em;
+}
+.notice b { color: var(--margin-red); }
+
+ul { padding-left: 1.2em; margin: 0 0 1em; }
+li { margin-bottom: 0.35em; }
+
+dl.credits { margin: 0 0 1em; }
+dl.credits dt { font-weight: 700; margin-top: 0.8em; }
+dl.credits dd { margin: 0.1em 0 0 0; }
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+footer {
+  border-top: 2px solid var(--ink);
+  margin-top: 40px;
+  padding-top: 14px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+/* narrow screens: the margin notes move above the entry */
+@media (max-width: 860px) {
+  body { font-size: 17px; }
+  .entry { grid-template-columns: 1fr; padding-top: 28px; }
+  .margin {
+    border-right: 0;
+    border-left: 2px solid var(--margin-red);
+    padding: 0 0 0 12px;
+    text-align: left;
+    margin-bottom: 1em;
+  }
+  .margin .no { font-size: 1.5rem; }
+  .mast-grid, .two, .sheet6 { grid-template-columns: 1fr; }
+  .log td.after { display: none; }
+  .log th.after { display: none; }
+  .log td.op, .log th.op { display: none; }
+  figure a.plate { box-shadow: 4px 4px 0 var(--paper-deep); }
+}
